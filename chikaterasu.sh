@@ -285,10 +285,10 @@ EOF
             cat <<'EOF'
 
 Histidine protonation: choose the state for each histidine that fits
-the pH of your sample. If unsure, ask before you continue.
+the pH of your sample. If unsure, check before you continue.
 EOF
         fi
-        echo "[Chikaterasu] If unsure about any answer, stop with CTRL+C and ask."
+        echo "[Chikaterasu] If unsure about any answer, stop with CTRL+C and check first."
         echo
         if [ -t 0 ] ; then
             read -r -p "[Chikaterasu] Press Enter to continue. " dummy
