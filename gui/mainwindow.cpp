@@ -250,7 +250,8 @@ void MainWindow::setupUI()
     m_temperatureSpin->setSuffix("  K");
     form->addRow("Temperature:", m_temperatureSpin);
 
-    // Select Force field from Combo box
+    // Select Force field from Combo box.
+    // AMBER only: the files in chika_mdp/ are set up for AMBER force fields.
     m_forceFieldCombo = new QComboBox(this);
     m_forceFieldCombo->addItem("AMBER99SB-ILDN (recommended)", "amber99sb-ildn");
     m_forceFieldCombo->addItem("AMBER99SB", "amber99sb");
@@ -261,14 +262,6 @@ void MainWindow::setupUI()
     m_forceFieldCombo->addItem("AMBER14SB", "amber14sb");
     m_forceFieldCombo->addItem("AMBER19SB", "amber19sb");
     m_forceFieldCombo->addItem("AmberGS", "amberGS");
-    m_forceFieldCombo->addItem("CHARMM27", "charmm27");
-    m_forceFieldCombo->addItem("GROMOS43A1", "gromos43a1");
-    m_forceFieldCombo->addItem("GROMOS43A2", "gromos43a2");
-    m_forceFieldCombo->addItem("GROMOS45A3", "gromos45a3");
-    m_forceFieldCombo->addItem("GROMOS53A5", "gromos53a5");
-    m_forceFieldCombo->addItem("GROMOS53A6", "gromos53a6");
-    m_forceFieldCombo->addItem("GROMOS54A7", "gromos54a7");
-    m_forceFieldCombo->addItem("OPLS-AA", "oplsaa");
     m_forceFieldCombo->setCurrentIndex(0); // AMBER99SB-ILDN as default
     form->addRow("Force field:", m_forceFieldCombo);
 
