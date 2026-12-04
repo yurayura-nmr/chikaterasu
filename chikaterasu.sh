@@ -140,14 +140,7 @@ fi
 
 
 if [ -d "./runs" ]; then
-    echo "[Chikaterasu] Warning: './runs' directory already exists."
-    echo "[Chikaterasu] This suggests a previous run was initiated here."
-    echo "[Chikaterasu] While this is usually harmless, it could lead to potential artifacts."
-    echo "[Chikaterasu] For example, errors that should have caused the simulation to crash"
-    echo "[Chikaterasu] might be bypassed if existing data from a previous run is used."
-    echo "[Chikaterasu] This could happen if an entire simulation was copied or moved"
-    echo "[Chikaterasu] to this folder for a fresh run."
-    #exit 1 # Optional: uncomment to force an exit if folder exists (untested)
+    echo "[Chikaterasu] Note: './runs' already exists from an earlier run in this folder."
 else
     echo "[Chikaterasu] No existing './runs' directory found. Starting a fresh run."
 fi
