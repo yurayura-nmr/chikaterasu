@@ -152,6 +152,43 @@ else
     debug_level=$1
 fi
 
+: '
+*************************************************************
+Protect earlier results
+A full run moves its output into runs/{nvt,npt,md}_N and
+would overwrite same-named files from a previous run.
+Levels 1-6 exit before that, so they are not checked.
+*************************************************************
+'
+case "$debug_level" in
+    [1-6]) ;;
+    *)
+        existing=""
+        for i in $(seq 1 $nruns); do
+            for dir in runs/nvt_$i runs/npt_$i runs/md_$i; do
+                if [ -d "$dir" ] && [ -n "$(ls -A "$dir")" ]; then
+                    existing="$existing $dir"
+                fi
+            done
+        done
+
+        if [ -n "$existing" ]; then
+            echo "[Chikaterasu] These folders already contain results:"
+            printf '    %s\n' $existing
+            if [ -n "$CHIKA_GUI" ]; then
+                echo "[Chikaterasu] ERROR: Rename or move them, then start again."
+                exit 1
+            fi
+            answer=""
+            read -r -p "[Chikaterasu] Their files will be OVERWRITTEN. Continue? [y/N] " answer || true
+            case "$answer" in
+                [yY]) ;;
+                *) echo "[Chikaterasu] Aborted. Nothing was changed."; exit 1 ;;
+            esac
+        fi
+        ;;
+esac
+
 mkdir -p gromacs
 rm -rf gromacs/top
 rm -rf gromacs/solvation
