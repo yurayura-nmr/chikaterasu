@@ -42,7 +42,7 @@ debug_level=0               # Set the debug level for output verbosity. Can be p
 his_manual=false            # Manually specify histidine protonation states (set to true if required).
 enable_disres=false         # For generic DISRES-based restraints
 enable_metal_bonds=false    # For adding zn_bond.top entries
-disulfide=false             # Close cysteines are linked even if false. true = pdb2gmx -ss: asks about each pair (CLI: then no chain/merge questions). GUI overwrites this.
+disulfide=false             # Close cysteines are linked even if false. true = pdb2gmx -ss: asks about each pair (merge chains that share a bond!). GUI overwrites this.
 forcefield=amber99sb-ildn   # Will be overwritten by GUI setting if using GUI. Comment this out for interactive option (-ff)
 
 # === Ion Configuration ===
@@ -261,7 +261,7 @@ if [ "$insert_small_molecules" = false ] ; then
             eval "$PDB2GMX_BASE -chainsep interactive -merge interactive -his"
         elif [ "$disulfide" = true ] ; then
             #eval "$PDB2GMX_BASE -rtpres -ss"
-            eval "$PDB2GMX_BASE -ss"
+            eval "$PDB2GMX_BASE -chainsep interactive -merge interactive -ss"
         elif [ "$amber" = true ] ; then
             #eval "$PDB2GMX_BASE -chainsep interactive -rtpres -merge interactive"
             eval "$PDB2GMX_BASE -chainsep interactive -merge interactive"
