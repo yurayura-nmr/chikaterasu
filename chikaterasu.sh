@@ -6,7 +6,7 @@ Chikaterasu         Version: dev
 gmx                 Version: 2025.3, 2026.3 (Linux and Windows)
 
 For recent changes or issues, please refer to the GitHub repository.
-Windows: runs unchanged under Git Bash (no WSL needed). Setup notes:
+Windows: runs under Git Bash (no WSL needed). Setup notes:
 https://github.com/yurayura-nmr/chikaterasu/wiki/Running-Chikaterasu-on-Windows-(native-GROMACS---Git-Bash)
 
 Author: Erik Walinda
@@ -230,11 +230,25 @@ if [ ! -e $protein_name.pdb ]; then
     echo "[Chikaterasu] Found PDB input file. Will now convert to gromacs format."
 fi
 
+# === Windows (Git Bash) ===
+# Native gmx.exe does not see the Git Bash window as a terminal, so the
+# interactive pdb2gmx prompts stay hidden and the run appears to hang.
+# winpty fixes this. It needs a real terminal, so it is not used for GUI runs
+# or piped input. Linux is unaffected.
+GMX_TTY=""
+case "$(uname -s)" in
+    MINGW*|MSYS*)
+        if [ -z "$CHIKA_GUI" ] && [ -t 0 ] && [ -t 1 ] && command -v winpty >/dev/null 2>&1 ; then
+            GMX_TTY="winpty"
+        fi
+        ;;
+esac
+
 if [ "$insert_small_molecules" = false ] ; then
 
     # === Build the base command ===
-    PDB2GMX_BASE="gmx pdb2gmx -f $protein_name.pdb -o ../top/$protein_name.pdb_processed.gro -p ../top/topol.top -water $water -ff $forcefield -ignh"
-    PDB2GMX_BASE_NOFF="gmx pdb2gmx -f $protein_name.pdb -o ../top/$protein_name.pdb_processed.gro -p ../top/topol.top -water $water -ignh"
+    PDB2GMX_BASE="$GMX_TTY gmx pdb2gmx -f $protein_name.pdb -o ../top/$protein_name.pdb_processed.gro -p ../top/topol.top -water $water -ff $forcefield -ignh"
+    PDB2GMX_BASE_NOFF="$GMX_TTY gmx pdb2gmx -f $protein_name.pdb -o ../top/$protein_name.pdb_processed.gro -p ../top/topol.top -water $water -ignh"
 
     if [ -n "$CHIKA_GUI" ]; then
         # GUI path: no interactive flags, no -rtpres
@@ -273,13 +287,13 @@ if [ "$insert_small_molecules" = true ] ; then
     if [ "$protein_with_small_molecules" = false ]; then
         echo "" > empty.pdb
         gmx insert-molecules -f empty.pdb -ci $protein_name.pdb -o teibunshibox.pdb -nmol $insert_small_molecules_number -box $box_dim
-        gmx pdb2gmx -f teibunshibox.pdb -o ../top/$protein_name.pdb_processed.gro -p ../top/topol.top -water $water -chainsep interactive -ignh -rtpres -merge interactive
+        $GMX_TTY gmx pdb2gmx -f teibunshibox.pdb -o ../top/$protein_name.pdb_processed.gro -p ../top/topol.top -water $water -chainsep interactive -ignh -rtpres -merge interactive
     fi
 
     # New: Case c: small molecule and protein. Add molecule to a copy for the initial protein file.
     if [ "$protein_with_small_molecules" = true ]; then
         gmx insert-molecules -f $protein_name.pdb -ci $protein_added_small_molecule_name.pdb -o protein_with_added_molecules.pdb -nmol $insert_small_molecules_number -box $box_dim
-        gmx pdb2gmx -f protein_with_added_molecules.pdb -o ../top/$protein_name.pdb_processed.gro -p ../top/topol.top -water $water -chainsep interactive -ignh -rtpres -merge interactive
+        $GMX_TTY gmx pdb2gmx -f protein_with_added_molecules.pdb -o ../top/$protein_name.pdb_processed.gro -p ../top/topol.top -water $water -chainsep interactive -ignh -rtpres -merge interactive
     fi
 fi
 
