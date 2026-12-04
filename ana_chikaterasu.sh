@@ -121,6 +121,9 @@ proximal_ID=1
 Setup directories for the run
 *************************************************************
 '
+# All paths below (including rm -rf results) are relative to this script's folder
+cd "$(dirname "$0")" || exit 1
+
 read -p "[Chikaterasu] Starting analysis." dummy
 
 if [ "$cleanup" = true ] ; then

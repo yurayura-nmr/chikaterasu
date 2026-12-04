@@ -101,6 +101,8 @@ Setting up directories for the run.
 '
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# All paths below are relative to the repository folder
+cd "$SCRIPT_DIR" || exit 1
 
 # If the file exists, print the message AND source the file
 [ -f "$SCRIPT_DIR/chika_gui.conf" ] && {
@@ -117,9 +119,7 @@ esac
 
 # === Patch MDP files from GUI parameters ===
 if [ -n "$CHIKA_GUI" ]; then
-    SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-    REPO_ROOT="$(cd "$SCRIPT_DIR" && pwd)"
-    MDP_DIR="$REPO_ROOT/chika_mdp"
+    MDP_DIR="$SCRIPT_DIR/chika_mdp"
 
     nsteps=$(awk "BEGIN {printf \"%d\", $sim_time_ns * 500000}")
 
