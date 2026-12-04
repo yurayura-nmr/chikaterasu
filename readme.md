@@ -41,13 +41,13 @@ Use the following commands to run Chikaterasu at various levels:
 **Level 1**: Checks PDB to GROMACS conversion:
 
 ```bash
-sh chikaterasu.sh 1
+bash chikaterasu.sh 1
 ```
 
 **Level 2**: Tests protein solvation:
 
 ```bash
-sh chikaterasu.sh 2
+bash chikaterasu.sh 2
 ```
 
 **Level 3 - Level 6**: Sequential tests for preparation, ending with equilibration stages.
@@ -55,7 +55,7 @@ sh chikaterasu.sh 2
 **Production (Level 0)**: Start production MD:
 
 ```bash
-sh chikaterasu.sh 0
+bash chikaterasu.sh 0
 ```
 
 
