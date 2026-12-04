@@ -100,6 +100,10 @@ Setting up directories for the run.
 *************************************************************
 '
 
+# Stop at the first failed command, so later steps never run on stale files
+set -eEo pipefail
+trap 'echo "[Chikaterasu] ERROR: a command failed at line $LINENO. Stopping; see the messages above."' ERR
+
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 # All paths below are relative to the repository folder
 cd "$SCRIPT_DIR" || exit 1
