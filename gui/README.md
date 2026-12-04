@@ -38,9 +38,9 @@ sudo apt install qt6-base-dev cmake build-essential
 
 ## Changes to chikaterasu.sh due to GUI development
 
-Because the `source` line for `chika_gui.conf` comes after the manual header defaults,
-GUI values silently override them. The script remains fully usable from the terminal
-without any other changes.
+In GUI runs, `chika_gui.conf` is sourced after the manual header defaults, so GUI
+values override them. Terminal runs ignore the file (and say so), even if it is left
+over from an earlier GUI run.
 
 The GUI sets a `CHIKA_GUI=1` environment variable. The script uses this to select
 non-interactive GROMACS command paths (see below).

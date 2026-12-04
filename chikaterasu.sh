@@ -104,11 +104,15 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 # All paths below are relative to the repository folder
 cd "$SCRIPT_DIR" || exit 1
 
-# If the file exists, print the message AND source the file
-[ -f "$SCRIPT_DIR/chika_gui.conf" ] && {
-    echo "[Chikaterasu] Found chika_gui.conf. Taking parameters from the GUI-written file."
-    source "$SCRIPT_DIR/chika_gui.conf"
-}
+# Only GUI runs read chika_gui.conf. Terminal runs use the settings above.
+if [ -f "$SCRIPT_DIR/chika_gui.conf" ]; then
+    if [ -n "$CHIKA_GUI" ]; then
+        echo "[Chikaterasu] Taking parameters from the GUI-written chika_gui.conf."
+        source "$SCRIPT_DIR/chika_gui.conf"
+    else
+        echo "[Chikaterasu] Note: ignoring chika_gui.conf left over from a GUI run."
+    fi
+fi
 
 # === Derive water_file from water model ===
 case "$water" in
