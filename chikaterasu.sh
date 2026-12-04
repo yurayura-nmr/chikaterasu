@@ -42,7 +42,7 @@ debug_level=0               # Set the debug level for output verbosity. Can be p
 his_manual=false            # Manually specify histidine protonation states (set to true if required).
 enable_disres=false         # For generic DISRES-based restraints
 enable_metal_bonds=false    # For adding zn_bond.top entries
-disulfide=false             # Will be overwritten by GUI setting if using GUI. Specify whether to account for disulfide bridges during topology generation.
+disulfide=false             # Close cysteines are linked even if false. true = pdb2gmx -ss: asks about each pair (CLI: then no chain/merge questions). GUI overwrites this.
 forcefield=amber99sb-ildn   # Will be overwritten by GUI setting if using GUI. Comment this out for interactive option (-ff)
 
 # === Ion Configuration ===
