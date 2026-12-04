@@ -256,6 +256,44 @@ if [ "$insert_small_molecules" = false ] ; then
         fi
     else
         # CLI path: original interactive behaviour
+        # Explain the pdb2gmx questions, which are hard to understand on their own
+        cat <<'EOF'
+
+[Chikaterasu] ---------------- READ BEFORE ANSWERING ----------------
+GROMACS may now ask you some questions (type y or n, then Enter).
+
+"Split the chain ... between residue X and Y?"
+    y = X and Y are NOT connected (two different molecules, or
+        protein next to water or ions).
+    n = they are neighbours in the same polypeptide or nucleic acid.
+
+"Merge chain ... and chain ... into a single moleculetype?"
+    y = the two chains are bonded to each other, e.g. by a disulfide
+        (insulin chains A and B), or you will add bonds or distance
+        restraints between them.
+    n = otherwise.
+EOF
+        if [ "$disulfide" = true ] && [ "$his_manual" != true ] ; then
+            cat <<'EOF'
+
+"Link CYS-.. SG-.. and CYS-.. SG-.. (y/n)?"
+    y = this disulfide bond exists in your sample.
+    n = these cysteines are reduced (check your NMR sample conditions).
+EOF
+        fi
+        if [ "$his_manual" = true ] ; then
+            cat <<'EOF'
+
+Histidine protonation: choose the state for each histidine that fits
+the pH of your sample. If unsure, ask before you continue.
+EOF
+        fi
+        echo "[Chikaterasu] If unsure about any answer, stop with CTRL+C and ask."
+        echo
+        if [ -t 0 ] ; then
+            read -r -p "[Chikaterasu] Press Enter to continue. " dummy
+        fi
+
         if [ "$his_manual" = true ] ; then
             #eval "$PDB2GMX_BASE -chainsep interactive -rtpres -merge interactive -his"
             eval "$PDB2GMX_BASE -chainsep interactive -merge interactive -his"
