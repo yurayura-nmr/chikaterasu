@@ -64,7 +64,8 @@ if [ ! -f "$1" ]; then
 fi
 # Absolute path, because the script changes directory below
 conf_file="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
-source "$conf_file"
+# tr: tolerate Windows line endings from editors such as Notepad
+source <(tr -d '\015' < "$conf_file")
 
 required_settings="protein_name nruns his_manual enable_disres enable_metal_bonds disulfide forcefield
 specify_salt_concentration salt_concentration pos_ions neg_ions magnesium
