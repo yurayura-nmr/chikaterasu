@@ -179,7 +179,7 @@ if [ "$debug_level" = 0 ] ; then
     cp "$conf_file" runs/settings_used.conf
     gmx_version_line=$(gmx --version 2>/dev/null | grep -m1 "GROMACS version" || true)
     chika_commit=$(git -C "$SCRIPT_DIR" rev-parse --short HEAD 2>/dev/null || echo "unknown")
-    if ! git -C "$SCRIPT_DIR" diff --quiet HEAD 2>/dev/null ; then
+    if [ "$chika_commit" != "unknown" ] && ! git -C "$SCRIPT_DIR" diff --quiet HEAD 2>/dev/null ; then
         chika_commit="$chika_commit (script has uncommitted changes)"
     fi
     {
