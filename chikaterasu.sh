@@ -42,8 +42,8 @@ debug_level=0               # Set the debug level for output verbosity. Can be p
 his_manual=false            # Manually specify histidine protonation states (set to true if required).
 enable_disres=false         # For generic DISRES-based restraints
 enable_metal_bonds=false    # For adding zn_bond.top entries
-disulfide=false             # Close cysteines are linked even if false. true = pdb2gmx -ss: asks about each pair (merge chains that share a bond!). GUI overwrites this.
-forcefield=amber99sb-ildn   # Will be overwritten by GUI setting if using GUI. Comment this out for interactive option (-ff)
+disulfide=false             # Close cysteines are linked even if false. true = pdb2gmx -ss: asks about each pair (merge chains that share a bond!).
+forcefield=amber99sb-ildn   # Comment this out for interactive option (-ff)
 
 # === Ion Configuration ===
 specify_salt_concentration=true  # Specify salt concentration in molar units (true), or manually count ions (false).
@@ -108,36 +108,12 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 # All paths below are relative to the repository folder
 cd "$SCRIPT_DIR" || exit 1
 
-# Only GUI runs read chika_gui.conf. Terminal runs use the settings above.
-if [ -f "$SCRIPT_DIR/chika_gui.conf" ]; then
-    if [ -n "$CHIKA_GUI" ]; then
-        echo "[Chikaterasu] Taking parameters from the GUI-written chika_gui.conf."
-        source "$SCRIPT_DIR/chika_gui.conf"
-    else
-        echo "[Chikaterasu] Note: ignoring chika_gui.conf left over from a GUI run."
-    fi
-fi
-
 # === Derive water_file from water model ===
 case "$water" in
     tip4p)  water_file="tip4p.gro" ;;
     tip5p)  water_file="tip5p.gro" ;;
     *)      water_file=""         ;;   # tip3p, spc, spce, none → use gmx default
 esac
-
-# === Patch MDP files from GUI parameters ===
-if [ -n "$CHIKA_GUI" ]; then
-    MDP_DIR="$SCRIPT_DIR/chika_mdp"
-
-    nsteps=$(awk "BEGIN {printf \"%d\", $sim_time_ns * 500000}")
-
-    sed -i "s/^nsteps[[:space:]]*=.*/nsteps  = $nsteps/" "$MDP_DIR/md.mdp"
-    sed -i "s/^ref_t[[:space:]]*=.*/ref_t   = $ref_t   $ref_t/" "$MDP_DIR/md.mdp"
-    sed -i "s/^ref_t[[:space:]]*=.*/ref_t   = $ref_t   $ref_t/" "$MDP_DIR/nvt.mdp"
-    sed -i "s/^ref_t[[:space:]]*=.*/ref_t   = $ref_t   $ref_t/" "$MDP_DIR/npt.mdp"
-    sed -i "s/^gen_temp[[:space:]]*=.*/gen_temp = $ref_t/" "$MDP_DIR/nvt.mdp"
-fi
-
 
 if [ -d "./runs" ]; then
     echo "[Chikaterasu] Note: './runs' already exists from an earlier run in this folder."
@@ -176,10 +152,6 @@ case "$debug_level" in
         if [ -n "$existing" ]; then
             echo "[Chikaterasu] These folders already contain results:"
             printf '    %s\n' $existing
-            if [ -n "$CHIKA_GUI" ]; then
-                echo "[Chikaterasu] ERROR: Rename or move them, then start again."
-                exit 1
-            fi
             answer=""
             read -r -p "[Chikaterasu] Their files will be OVERWRITTEN. Continue? [y/N] " answer || true
             case "$answer" in
@@ -226,12 +198,12 @@ fi
 # === Windows (Git Bash) ===
 # Native gmx.exe does not see the Git Bash window as a terminal, so the
 # interactive pdb2gmx prompts stay hidden and the run appears to hang.
-# winpty fixes this. It needs a real terminal, so it is not used for GUI runs
-# or piped input. Linux is unaffected.
+# winpty fixes this. It needs a real terminal, so it is not used for
+# piped input. Linux is unaffected.
 GMX_TTY=""
 case "$(uname -s)" in
     MINGW*|MSYS*)
-        if [ -z "$CHIKA_GUI" ] && [ -t 0 ] && [ -t 1 ] && command -v winpty >/dev/null 2>&1 ; then
+        if [ -t 0 ] && [ -t 1 ] && command -v winpty >/dev/null 2>&1 ; then
             GMX_TTY="winpty"
         fi
         ;;
@@ -243,21 +215,8 @@ if [ "$insert_small_molecules" = false ] ; then
     PDB2GMX_BASE="$GMX_TTY gmx pdb2gmx -f $protein_name.pdb -o ../top/$protein_name.pdb_processed.gro -p ../top/topol.top -water $water -ff $forcefield -ignh"
     PDB2GMX_BASE_NOFF="$GMX_TTY gmx pdb2gmx -f $protein_name.pdb -o ../top/$protein_name.pdb_processed.gro -p ../top/topol.top -water $water -ignh"
 
-    if [ -n "$CHIKA_GUI" ]; then
-        # GUI path: no interactive flags, no -rtpres
-        if [ "$his_manual" = true ] ; then
-            eval "$PDB2GMX_BASE -his"
-        elif [ "$disulfide" = true ] ; then
-            eval "$PDB2GMX_BASE -ss"
-        elif [ "$amber" = true ] ; then
-            eval "$PDB2GMX_BASE"
-        else
-            eval "$PDB2GMX_BASE"
-        fi
-    else
-        # CLI path: original interactive behaviour
-        # Explain the pdb2gmx questions, which are hard to understand on their own
-        cat <<'EOF'
+    # Explain the pdb2gmx questions, which are hard to understand on their own
+    cat <<'EOF'
 
 [Chikaterasu] ---------------- READ BEFORE ANSWERING ----------------
 GROMACS may now ask you some questions (type y or n, then Enter).
@@ -273,40 +232,39 @@ GROMACS may now ask you some questions (type y or n, then Enter).
         restraints between them.
     n = otherwise.
 EOF
-        if [ "$disulfide" = true ] && [ "$his_manual" != true ] ; then
-            cat <<'EOF'
+    if [ "$disulfide" = true ] && [ "$his_manual" != true ] ; then
+        cat <<'EOF'
 
 "Link CYS-.. SG-.. and CYS-.. SG-.. (y/n)?"
     y = this disulfide bond exists in your sample.
     n = these cysteines are reduced (check your NMR sample conditions).
 EOF
-        fi
-        if [ "$his_manual" = true ] ; then
-            cat <<'EOF'
+    fi
+    if [ "$his_manual" = true ] ; then
+        cat <<'EOF'
 
 Histidine protonation: choose the state for each histidine that fits
 the pH of your sample. If unsure, check before you continue.
 EOF
-        fi
-        echo "[Chikaterasu] If unsure about any answer, stop with CTRL+C and check first."
-        echo
-        if [ -t 0 ] ; then
-            read -r -p "[Chikaterasu] Press Enter to continue. " dummy
-        fi
+    fi
+    echo "[Chikaterasu] If unsure about any answer, stop with CTRL+C and check first."
+    echo
+    if [ -t 0 ] ; then
+        read -r -p "[Chikaterasu] Press Enter to continue. " dummy
+    fi
 
-        if [ "$his_manual" = true ] ; then
-            #eval "$PDB2GMX_BASE -chainsep interactive -rtpres -merge interactive -his"
-            eval "$PDB2GMX_BASE -chainsep interactive -merge interactive -his"
-        elif [ "$disulfide" = true ] ; then
-            #eval "$PDB2GMX_BASE -rtpres -ss"
-            eval "$PDB2GMX_BASE -chainsep interactive -merge interactive -ss"
-        elif [ "$amber" = true ] ; then
-            #eval "$PDB2GMX_BASE -chainsep interactive -rtpres -merge interactive"
-            eval "$PDB2GMX_BASE -chainsep interactive -merge interactive"
-        else
-            #eval "$PDB2GMX_BASE -chainsep interactive -rtpres -merge interactive -ter"
-            eval "$PDB2GMX_BASE -chainsep interactive -merge interactive -ter"
-        fi
+    if [ "$his_manual" = true ] ; then
+        #eval "$PDB2GMX_BASE -chainsep interactive -rtpres -merge interactive -his"
+        eval "$PDB2GMX_BASE -chainsep interactive -merge interactive -his"
+    elif [ "$disulfide" = true ] ; then
+        #eval "$PDB2GMX_BASE -rtpres -ss"
+        eval "$PDB2GMX_BASE -chainsep interactive -merge interactive -ss"
+    elif [ "$amber" = true ] ; then
+        #eval "$PDB2GMX_BASE -chainsep interactive -rtpres -merge interactive"
+        eval "$PDB2GMX_BASE -chainsep interactive -merge interactive"
+    else
+        #eval "$PDB2GMX_BASE -chainsep interactive -rtpres -merge interactive -ter"
+        eval "$PDB2GMX_BASE -chainsep interactive -merge interactive -ter"
     fi
 
 fi

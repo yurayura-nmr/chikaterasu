@@ -13,9 +13,5 @@ gromacs/coord/*
 # GROMACS backup files
 \#*\#
 
-# GUI
-chika_gui.conf
-gui/build/
-
 # OS clutter
 .DS_Store
