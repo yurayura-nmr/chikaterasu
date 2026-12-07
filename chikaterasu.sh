@@ -173,6 +173,24 @@ mkdir -p runs/npt
 mkdir -p runs/md
 mkdir -p custom_analysis
 
+# === Record the settings of this run ===
+# Full runs only, so that test levels 1-6 do not overwrite the record.
+if [ "$debug_level" = 0 ] ; then
+    cp "$conf_file" runs/settings_used.conf
+    gmx_version_line=$(gmx --version 2>/dev/null | grep -m1 "GROMACS version" || true)
+    chika_commit=$(git -C "$SCRIPT_DIR" rev-parse --short HEAD 2>/dev/null || echo "unknown")
+    if ! git -C "$SCRIPT_DIR" diff --quiet HEAD 2>/dev/null ; then
+        chika_commit="$chika_commit (script has uncommitted changes)"
+    fi
+    {
+        echo "Date:         $(date '+%Y-%m-%d %H:%M:%S')"
+        echo "Chikaterasu:  $chika_commit"
+        echo "GROMACS:      ${gmx_version_line:-unknown}"
+        echo "Conf file:    $conf_file (copied to runs/settings_used.conf)"
+    } > runs/run_info.txt
+    echo "[Chikaterasu] Saved the settings of this run to runs/settings_used.conf and runs/run_info.txt."
+fi
+
 : '
 *************************************************************
 [pdb2gmx]
