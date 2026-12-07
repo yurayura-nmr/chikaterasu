@@ -30,7 +30,7 @@ git clone https://github.com/yurayura-nmr/chikaterasu.git
 ### Setup Steps
 
 1. Place your system's PDB file (e.g., 1UBQ.pdb) in `./gromacs/coord/`. [e.g. 1UBQ.pdb]
-2. Edit the filename in the top section of `chikaterasu.sh` (e.g., 1UBQ). [e.g. 1UBQ]
+2. Copy `chikaterasu.conf.example` to `chikaterasu.conf` and edit your copy (e.g. set `protein_name="1UBQ"`). The script itself does not need to be edited.
 3. Configure MD parameters in `chika_mdp/*.mdp` files, setting values for NVT, NPT, and production MD stages (e.g., time, temperature, frame frequency).
 4. For new systems, test each level incrementally (1-6) to confirm successful MD preparation and execution. For familiar systems, a full run can be initiated at level 0.
 
@@ -41,13 +41,13 @@ Use the following commands to run Chikaterasu at various levels:
 **Level 1**: Checks PDB to GROMACS conversion:
 
 ```bash
-bash chikaterasu.sh 1
+bash chikaterasu.sh chikaterasu.conf 1
 ```
 
 **Level 2**: Tests protein solvation:
 
 ```bash
-bash chikaterasu.sh 2
+bash chikaterasu.sh chikaterasu.conf 2
 ```
 
 **Level 3 - Level 6**: Sequential tests for preparation, ending with equilibration stages.
@@ -55,7 +55,7 @@ bash chikaterasu.sh 2
 **Production (Level 0)**: Start production MD:
 
 ```bash
-bash chikaterasu.sh 0
+bash chikaterasu.sh chikaterasu.conf 0
 ```
 
 

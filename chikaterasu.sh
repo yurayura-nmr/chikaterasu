@@ -419,7 +419,7 @@ without DISRES.
 
 To enable restraints:
 1. Prepare "distance_restraints.itp"
-2. Set enable_disres=true in chikaterasu.sh
+2. Set enable_disres=true in your conf file
 3. Ensure the chika_mdp files contain:
 
 NVT / NPT:
