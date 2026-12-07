@@ -16,8 +16,9 @@ Affiliation: Kyoto University, Graduate School of Medicine
 
 : '
 *************************************************************
-Manual Parameter Setup for Current Run
-Note: Most parameters are configured via .mdp files in chika_mdp/.
+Usage: bash chikaterasu.sh <conf_file> [debug_level]
+Settings for a run are in a conf file: copy chikaterasu.conf.example
+and edit your copy. Most other parameters are in .mdp files in chika_mdp/.
 The starting PDB file must be placed in the gromacs/coord directory.
 
 Debug Level Options:
@@ -31,71 +32,72 @@ Debug Level Options:
 *************************************************************
 '
 
-# === Simulation Configuration ===
-protein_name="1UBQ"         # Protein or molecule to simulate. For small molecule simulations, use the appropriate file (e.g., ATP.pdb).
-nruns=1                     # Number of runs. Use 1 for testing and 10 for production-level simulations.
+# === Settings ===
+# All settings live in a conf file (see chikaterasu.conf.example).
+usage() {
+    cat <<'USAGE'
+Usage: bash chikaterasu.sh <conf_file> [debug_level]
 
-# === Debugging Options ===
-debug_level=0               # Set the debug level for output verbosity. Can be passed as an argument (e.g., ./chikaterasu.sh 0).
+  conf_file    Settings file for this run. Create one with:
+                   cp chikaterasu.conf.example chikaterasu.conf
+  debug_level  Optional, 0-6 (0 = full run). Overrides debug_level in the
+               conf file. See the list at the top of this script.
 
-# === Histidine Protonation and Zn2+ Options ===
-his_manual=false            # Manually specify histidine protonation states (set to true if required).
-enable_disres=false         # For generic DISRES-based restraints
-enable_metal_bonds=false    # For adding zn_bond.top entries
-disulfide=false             # Close cysteines are linked even if false. true = pdb2gmx -ss: asks about each pair (merge chains that share a bond!).
-forcefield=amber99sb-ildn   # Comment this out for interactive option (-ff)
+Example: bash chikaterasu.sh chikaterasu.conf 1
+USAGE
+}
 
-# === Ion Configuration ===
-specify_salt_concentration=true  # Specify salt concentration in molar units (true), or manually count ions (false).
-salt_concentration=0.050         # Desired salt concentration (in mol/L) if specify_salt_concentration=true.
+case "$1" in
+    -h|--help) usage; exit 0 ;;
+esac
 
-pos_ions=0                  # Number of positive ions (only applicable when manually specifying ion count).
-neg_ions=0                  # Number of negative ions (only applicable when manually specifying ion count).
+if [ -z "$1" ]; then
+    echo "[Chikaterasu] ERROR: no conf file given." >&2
+    usage >&2
+    exit 1
+fi
+if [ ! -f "$1" ]; then
+    echo "[Chikaterasu] ERROR: conf file '$1' not found." >&2
+    echo "[Chikaterasu] The first argument is the conf file, the second is the debug level." >&2
+    usage >&2
+    exit 1
+fi
+# Absolute path, because the script changes directory below
+conf_file="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
+source "$conf_file"
 
-magnesium=false             # If true, use Mg2+ as the positive ion; otherwise, Na+ is used by default.
+required_settings="protein_name nruns his_manual enable_disres enable_metal_bonds disulfide forcefield
+specify_salt_concentration salt_concentration pos_ions neg_ions magnesium
+insert_small_molecules insert_small_molecules_number protein_with_small_molecules
+protein_added_small_molecule_name amber box_manual box_empty box_dim cell_shape water"
+missing_settings=""
+for key in $required_settings; do
+    if [ -z "${!key+x}" ]; then
+        missing_settings="$missing_settings $key"
+    fi
+done
+if [ -n "$missing_settings" ]; then
+    echo "[Chikaterasu] ERROR: '$conf_file' does not define:$missing_settings" >&2
+    echo "[Chikaterasu] Compare it with chikaterasu.conf.example." >&2
+    exit 1
+fi
 
-# === Box Shape and Simulation Setup ===
-# Choose one of the following simulation scenarios:
-# a) Protein-only simulation:
-#    Set insert_small_molecules=false
-# b) Small molecule-only simulation:
-#    Set insert_small_molecules=true
-# c) Protein with small molecules:
-#    Set insert_small_molecules=true and protein_with_small_molecules=true
-
-# Define simulation box dimensions for molecule insertion 
-# Must set box_dim when working with inserting molecules
-insert_small_molecules=false       # If we want to simulate small molecules like ATP or sialic acid
-insert_small_molecules_number=2
-
-# Define whether to include a protein with small molecules
-protein_with_small_molecules=false
-protein_added_small_molecule_name="ATP"  # Name of the small molecule to be inserted alongside the protein (file must be in the gromacs/coord directory)
-
-# Specify box configuration options
-amber=false                 # For N-/C-terminus. False for CHARMM36m etc.
-box_manual=false            # Enable manual specification of the box size
-box_empty=false             # Set to true for a water-only simulation (no solute)
-
-# Manually specified box dimensions (used if box_manual=true). 
-# Box dimensions (in nm) should accommodate the solute, especially for rheological MD or hydrodynamics simulations. 
-# Ensure no periodic boundary condition (PBC) artifacts.
-box_dim="    7.845   6.497   6.363 "  
-cell_shape="triclinic"      # Available shapes: triclinic, cubic, dodecahedron, octahedron
-
-# --- Water Model Configuration ---
-# Specify the water model to be used in the simulation.
-# Available options: spce, spc, tip3p, tip4p, tip5p, ...
-# (For TIP4P-2005, set `water="tip4p"` and manually replace the corresponding .itp file.)
-# Note: For rheological MD (rheoMD) simulations, use the SPCE water model ("spce" / "spc216.gro").
-# TIP4P-based models are known to exhibit instability and may lead to simulation crashes under shear conditions.
-water="tip4p"      
-#water_file="tip4p.gro"
+if [ -n "$2" ]; then
+    debug_level=$2
+fi
+debug_level=${debug_level:-0}
+case "$debug_level" in
+    [0-6]) ;;
+    *)
+        echo "[Chikaterasu] ERROR: debug_level must be 0-6, got '$debug_level'." >&2
+        usage >&2
+        exit 1
+        ;;
+esac
+echo "[Chikaterasu] Settings from $conf_file. Debug level $debug_level."
 
 : '
 *************************************************************
-No further modifications should be needed beyond this point.
-
 Setting up directories for the run.
 *************************************************************
 '
@@ -119,14 +121,6 @@ if [ -d "./runs" ]; then
     echo "[Chikaterasu] Note: './runs' already exists from an earlier run in this folder."
 else
     echo "[Chikaterasu] No existing './runs' directory found. Starting a fresh run."
-fi
-
-if [ -z "$1" ]
-then
-    echo "[Chikaterasu] Command line arguments are empty. Using manually set debug level $debug_level."
-else
-    echo "[Chikaterasu] Command line arguments provided. Using first argument as debug level $1."
-    debug_level=$1
 fi
 
 : '
@@ -212,8 +206,12 @@ esac
 if [ "$insert_small_molecules" = false ] ; then
 
     # === Build the base command ===
-    PDB2GMX_BASE="$GMX_TTY gmx pdb2gmx -f $protein_name.pdb -o ../top/$protein_name.pdb_processed.gro -p ../top/topol.top -water $water -ff $forcefield -ignh"
-    PDB2GMX_BASE_NOFF="$GMX_TTY gmx pdb2gmx -f $protein_name.pdb -o ../top/$protein_name.pdb_processed.gro -p ../top/topol.top -water $water -ignh"
+    # An empty forcefield leaves the choice to pdb2gmx (interactive)
+    ff_option=""
+    if [ -n "$forcefield" ] ; then
+        ff_option="-ff $forcefield"
+    fi
+    PDB2GMX_BASE="$GMX_TTY gmx pdb2gmx -f $protein_name.pdb -o ../top/$protein_name.pdb_processed.gro -p ../top/topol.top -water $water $ff_option -ignh"
 
     # Explain the pdb2gmx questions, which are hard to understand on their own
     cat <<'EOF'

@@ -1,0 +1,71 @@
+# Chikaterasu settings for one run.
+#
+# Copy this file, edit your copy, and pass it to the script:
+#     cp chikaterasu.conf.example chikaterasu.conf
+#     bash chikaterasu.sh chikaterasu.conf [debug_level]
+#
+# This file is plain bash (name=value). Every setting below must stay in your
+# copy; the script stops and names any that are missing.
+# Most other parameters are set in the .mdp files in chika_mdp/.
+# The starting PDB file must be placed in the gromacs/coord directory.
+
+# === Simulation Configuration ===
+protein_name="1UBQ"         # Protein or molecule to simulate. For small molecule simulations, use the appropriate file (e.g., ATP.pdb).
+nruns=1                     # Number of runs. Use 1 for testing and 10 for production-level simulations.
+
+# === Debugging Options ===
+debug_level=0               # Default debug level (see chikaterasu.sh). The second command line argument overrides it.
+
+# === Histidine Protonation and Zn2+ Options ===
+his_manual=false            # Manually specify histidine protonation states (set to true if required).
+enable_disres=false         # For generic DISRES-based restraints
+enable_metal_bonds=false    # For adding zn_bond.top entries
+disulfide=false             # Close cysteines are linked even if false. true = pdb2gmx -ss: asks about each pair (merge chains that share a bond!).
+forcefield=amber99sb-ildn   # Set to "" (empty) to choose the force field interactively (-ff).
+
+# === Ion Configuration ===
+specify_salt_concentration=true  # Specify salt concentration in molar units (true), or manually count ions (false).
+salt_concentration=0.050         # Desired salt concentration (in mol/L) if specify_salt_concentration=true.
+
+pos_ions=0                  # Number of positive ions (only applicable when manually specifying ion count).
+neg_ions=0                  # Number of negative ions (only applicable when manually specifying ion count).
+
+magnesium=false             # If true, use Mg2+ as the positive ion; otherwise, Na+ is used by default.
+
+# === Box Shape and Simulation Setup ===
+# Choose one of the following simulation scenarios:
+# a) Protein-only simulation:
+#    Set insert_small_molecules=false
+# b) Small molecule-only simulation:
+#    Set insert_small_molecules=true
+# c) Protein with small molecules:
+#    Set insert_small_molecules=true and protein_with_small_molecules=true
+
+# Define simulation box dimensions for molecule insertion 
+# Must set box_dim when working with inserting molecules
+insert_small_molecules=false       # If we want to simulate small molecules like ATP or sialic acid
+insert_small_molecules_number=2
+
+# Define whether to include a protein with small molecules
+protein_with_small_molecules=false
+protein_added_small_molecule_name="ATP"  # Name of the small molecule to be inserted alongside the protein (file must be in the gromacs/coord directory)
+
+# Specify box configuration options
+amber=false                 # For N-/C-terminus. False for CHARMM36m etc.
+box_manual=false            # Enable manual specification of the box size
+box_empty=false             # Set to true for a water-only simulation (no solute)
+
+# Manually specified box dimensions (used if box_manual=true). 
+# Box dimensions (in nm) should accommodate the solute, especially for rheological MD or hydrodynamics simulations. 
+# Ensure no periodic boundary condition (PBC) artifacts.
+box_dim="    7.845   6.497   6.363 "  
+cell_shape="triclinic"      # Available shapes: triclinic, cubic, dodecahedron, octahedron
+
+# --- Water Model Configuration ---
+# Specify the water model to be used in the simulation.
+# Available options: spce, spc, tip3p, tip4p, tip5p, ...
+# (For TIP4P-2005, set `water="tip4p"` and manually replace the corresponding .itp file.)
+# Note: For rheological MD (rheoMD) simulations, use the SPCE water model ("spce" / "spc216.gro").
+# TIP4P-based models are known to exhibit instability and may lead to simulation crashes under shear conditions.
+water="tip4p"      
+#water_file="tip4p.gro"
