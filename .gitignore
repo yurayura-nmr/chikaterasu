@@ -12,6 +12,7 @@ gromacs/coord/*
 
 # Your own run settings (copy of chikaterasu.conf.example)
 chikaterasu.conf
+ana_chikaterasu.conf
 
 # GROMACS backup files
 \#*\#

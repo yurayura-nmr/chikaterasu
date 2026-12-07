@@ -1,0 +1,106 @@
+# Chikaterasu analysis settings.
+#
+# Copy this file, edit your copy, and pass it to the script:
+#     cp ana_chikaterasu.conf.example ana_chikaterasu.conf
+#     bash ana_chikaterasu.sh ana_chikaterasu.conf
+#
+# This file is plain bash (name=value). Every setting below must stay in your
+# copy; the script stops and names any that are missing.
+
+# === Manually setup parameters for the run ===
+# What will be analyzed? How many runs? etc.
+cleanup=true
+on_the_fly=false    # analyze a currently active run or a run that has been aborted (i.e., chikaterasu.sh did not finish and thus did not rename folder md to md_1)
+
+# == Most important parameters (most often set wrong :)) ==
+dna=false           # DNA or protein?
+fit=true            # rot_trans fit before analysis. Avoid this for if studying alignment per se (e.g. rheology, rot. diffusion)
+pbc=mol             # mol (default) or nojump (for protein complexes)
+
+# == Where are the data? How many runs? ==
+proc_folder="md_"   # PREFIX for folders, e.g. md for md_1, md_2, ...
+nruns=1             # total number of runs (3 ~ 20)
+anatime=0           # analyze frames starting at time t [ps]
+
+# == What to analyze? ==
+rmsd=true
+rmsf=true
+traj=true
+vmd=false           # Creates a folder vmd with ready-to-use gro/xtc file for viewing in VMD or to start a new universe in MDAnalysis
+gyration=false      # Calculate radius of gyration
+hbond=false         # Analyze hydrogen bonding pattern
+distance=false      # Analyze specific distance/s over time
+sasa=false
+pca=false
+contactmap=false    # Draw contact map (mean-smallest-distance map)
+dssp=false          # Analyze secondary structure using DSSP definition
+dipole=false
+
+hbond_ATP=false     # Custom function for ATP research; have to specify group number "13" instead of name "ATP"
+domain_angle=false  # Custom function for diUb research
+
+paxis=false         # Use gromacs to calculate principal axis. This can flip the axis since vector is unsigned.
+signedPaxis=false   # Do we want to get the signed vector of the principal axis? Requires helper script [chika_paxis.py] 
+
+indexFileProvided=false  # Are you providing a file with the atom numbers for analysis? [chika.ndx]
+
+dt=10               # time interval for various analysis functions     [ps] e.g. rms, rmsf, hbond
+traj_dt=1000        # time interval for functions producing huge files [ps] e.g. traj
+mu=2.273            # Dipole moment of water. spc: 2.273 | tip4p/2005: 2.38
+
+: '
+*************************************************************
+Extra analysis options for dimers, multimers, or multiple chains?
+
+If multiple similar domains, it might be difficult to get a consistent RMSD etc., 
+since for each timestep the fitting to the initial frame structure will be different.
+
+indexFileProvided: 
+Are you providing a file with the atom numbers for analysis? [chika.ndx]
+(if yes: provide a chika.ndx file in main folder). 
+This specifies what atom groups to analyze.
+For example, to get RMSD or RMSF of a single domain, use gmx make_ndx to extra
+C-alpha atoms for a given region and save the resulting index.ndx as chika.ndx
+*************************************************************
+'
+nchains=3                   # number of chains in the chika.ndx file 
+
+
+: '
+*************************************************************
+For distance calculation.
+Specify the two atoms between which the distance
+is to be calculated from the topology file.
+Splitting into domain of a multidomain protein
+is not necessary for this.
+
+Pair 1 is atom1-atom2 
+Pair 2 is atom3-atom4
+*************************************************************
+'
+atom1=701
+atom2=1931
+atom3=701
+atom4=1931
+
+: '
+*************************************************************
+For domain angle analysis
+
+Not very sophisticated code at the moment.
+Specify 0 / 1 for the distal and proximal subunits.
+
+This means:
+
+0    the first set of atoms in the PDB, e.g. atoms 1 - 1230
+1    the second set of atoms in the PDB,e.g. atoms 1231 - ...
+
+distal    GLQ is the identifier for distal Ub
+              except in linear diUb, where it is GLY
+proximal  LYQ is the identifier for proximal Ub
+              except in linear diUb, where it is MET
+*************************************************************
+'
+lineardiub=false    # custom for domain angle. Proximal/distal treatment differs.
+distal_ID=0 
+proximal_ID=1 

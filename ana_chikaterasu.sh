@@ -12,109 +12,55 @@ Change log: see github
 *************************************************************
 '
 
-: '
-*************************************************************
-Manually setup parameters for the run
-What will be analyzed?
-How many runs? 
-etc.
-*************************************************************
-'
-cleanup=true
-on_the_fly=false    # analyze a currently active run or a run that has been aborted (i.e., chikaterasu.sh did not finish and thus did not rename folder md to md_1)
+# === Settings ===
+# All settings live in a conf file (see ana_chikaterasu.conf.example).
+usage() {
+    cat <<'USAGE'
+Usage: bash ana_chikaterasu.sh <conf_file>
 
-# == Most important parameters (most often set wrong :)) ==
-dna=false           # DNA or protein?
-fit=true            # rot_trans fit before analysis. Avoid this for if studying alignment per se (e.g. rheology, rot. diffusion)
-pbc=mol             # mol (default) or nojump (for protein complexes)
+  conf_file    Settings file for this analysis. Create one with:
+                   cp ana_chikaterasu.conf.example ana_chikaterasu.conf
 
-# == Where are the data? How many runs? ==
-proc_folder="md_"   # PREFIX for folders, e.g. md for md_1, md_2, ...
-nruns=1             # total number of runs (3 ~ 20)
-anatime=0           # analyze frames starting at time t [ps]
+Example: bash ana_chikaterasu.sh ana_chikaterasu.conf
+USAGE
+}
 
-# == What to analyze? ==
-rmsd=true
-rmsf=true
-traj=true
-vmd=false           # Creates a folder vmd with ready-to-use gro/xtc file for viewing in VMD or to start a new universe in MDAnalysis
-gyration=false      # Calculate radius of gyration
-hbond=false         # Analyze hydrogen bonding pattern
-distance=false      # Analyze specific distance/s over time
-sasa=false
-pca=false
-contactmap=false    # Draw contact map (mean-smallest-distance map)
-dssp=false          # Analyze secondary structure using DSSP definition
-dipole=false
+case "$1" in
+    -h|--help) usage; exit 0 ;;
+esac
 
-hbond_ATP=false     # Custom function for ATP research; have to specify group number "13" instead of name "ATP"
-domain_angle=false  # Custom function for diUb research
+if [ -z "$1" ]; then
+    echo "[Chikaterasu] ERROR: no conf file given." >&2
+    usage >&2
+    exit 1
+fi
+if [ ! -f "$1" ]; then
+    echo "[Chikaterasu] ERROR: conf file '$1' not found." >&2
+    usage >&2
+    exit 1
+fi
+# Absolute path, because the script changes directory below
+conf_file="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
+# tr: tolerate Windows line endings from editors such as Notepad
+source <(tr -d '\015' < "$conf_file")
 
-paxis=false         # Use gromacs to calculate principal axis. This can flip the axis since vector is unsigned.
-signedPaxis=false   # Do we want to get the signed vector of the principal axis? Requires helper script [chika_paxis.py] 
+required_settings="cleanup on_the_fly dna fit pbc proc_folder nruns anatime rmsd rmsf traj vmd
+gyration hbond distance sasa pca contactmap dssp dipole hbond_ATP domain_angle
+paxis signedPaxis indexFileProvided dt traj_dt mu nchains atom1 atom2 atom3
+atom4 lineardiub distal_ID proximal_ID"
+missing_settings=""
+for key in $required_settings; do
+    if [ -z "${!key+x}" ]; then
+        missing_settings="$missing_settings $key"
+    fi
+done
+if [ -n "$missing_settings" ]; then
+    echo "[Chikaterasu] ERROR: '$conf_file' does not define:$missing_settings" >&2
+    echo "[Chikaterasu] Compare it with ana_chikaterasu.conf.example." >&2
+    exit 1
+fi
+echo "[Chikaterasu] Settings from $conf_file."
 
-indexFileProvided=false  # Are you providing a file with the atom numbers for analysis? [chika.ndx]
-
-dt=10               # time interval for various analysis functions     [ps] e.g. rms, rmsf, hbond
-traj_dt=1000        # time interval for functions producing huge files [ps] e.g. traj
-mu=2.273            # Dipole moment of water. spc: 2.273 | tip4p/2005: 2.38
-
-: '
-*************************************************************
-Extra analysis options for dimers, multimers, or multiple chains?
-
-If multiple similar domains, it might be difficult to get a consistent RMSD etc., 
-since for each timestep the fitting to the initial frame structure will be different.
-
-indexFileProvided: 
-Are you providing a file with the atom numbers for analysis? [chika.ndx]
-(if yes: provide a chika.ndx file in main folder). 
-This specifies what atom groups to analyze.
-For example, to get RMSD or RMSF of a single domain, use gmx make_ndx to extra
-C-alpha atoms for a given region and save the resulting index.ndx as chika.ndx
-*************************************************************
-'
-nchains=3                   # number of chains in the chika.ndx file 
-
-
-: '
-*************************************************************
-For distance calculation.
-Specify the two atoms between which the distance
-is to be calculated from the topology file.
-Splitting into domain of a multidomain protein
-is not necessary for this.
-
-Pair 1 is atom1-atom2 
-Pair 2 is atom3-atom4
-*************************************************************
-'
-atom1=701
-atom2=1931
-atom3=701
-atom4=1931
-
-: '
-*************************************************************
-For domain angle analysis
-
-Not very sophisticated code at the moment.
-Specify 0 / 1 for the distal and proximal subunits.
-
-This means:
-
-0    the first set of atoms in the PDB, e.g. atoms 1 - 1230
-1    the second set of atoms in the PDB,e.g. atoms 1231 - ...
-
-distal    GLQ is the identifier for distal Ub
-              except in linear diUb, where it is GLY
-proximal  LYQ is the identifier for proximal Ub
-              except in linear diUb, where it is MET
-*************************************************************
-'
-lineardiub=false    # custom for domain angle. Proximal/distal treatment differs.
-distal_ID=0 
-proximal_ID=1 
 
 : '
 *************************************************************
