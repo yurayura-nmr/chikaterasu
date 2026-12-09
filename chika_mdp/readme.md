@@ -5,7 +5,7 @@ This subfolder contains the **GROMACS `.mdp` files** used for a standard and rep
 1. **Energy minimization** (`minim.mdp`)
 2. **NVT equilibration** (`nvt.mdp`)
 3. **NPT equilibration** (`npt.mdp`)
-4. **Production MD under NPT** (`md.mdp`, `mdrheoE.mdp`)
+4. **Production MD under NPT** (`md.mdp`)
 
 ---
 
@@ -31,9 +31,9 @@ Main **production MD** file for long simulations.
 Contains output intervals and integration settings. 
 Often modified for specific simulation lengths.
 
-### **`mdrheoE.mdp`**
+### **`md_rheo.md`** and **`md_efield.md`**
 
-A variant of the production file, used for rheology-related simulations.
+Variants of the production file for rheology (shear flow) and electric field simulations.
 
 ### **`ions.mdp`**
 
@@ -47,7 +47,7 @@ Below is an excerpt explaining key settings:
 
 ```ini
 ; Simulation length
-nsteps  = 50000000    ; 100 ns
+nsteps  = 100000000   ; 200 ns
 dt      = 0.002       ; 2 fs (2022/3/6 note: dt=0.0025 may also work)
 
 ; Output
@@ -68,7 +68,7 @@ These values are suitable for **100–200 ns** simulations where trajectory deta
 For very long trajectories (e.g., **5 μs simulations**), 
 the default output frequency can generate massive files and wear down storage devices.
 
-**Recommended high-frequency output settings:**
+**Recommended low-frequency output settings:**
 
 ```ini
 nstxout               = 5000000
