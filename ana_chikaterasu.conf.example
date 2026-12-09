@@ -9,7 +9,7 @@
 
 # === Manually setup parameters for the run ===
 # What will be analyzed? How many runs? etc.
-cleanup=true
+cleanup=false       # true deletes the whole results folder first. If false, move earlier results away before re-analyzing the same runs.
 on_the_fly=false    # analyze a currently active run or a run that has been aborted (i.e., chikaterasu.sh did not finish and thus did not rename folder md to md_1)
 
 # == Most important parameters (most often set wrong :)) ==

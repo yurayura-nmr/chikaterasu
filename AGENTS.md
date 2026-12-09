@@ -52,9 +52,10 @@ Exit codes: 0 success, 2 input PDB not found, any other value is a failure or an
 `cp ana_chikaterasu.conf.example ana_chikaterasu.conf`, edit it, then
 `bash ana_chikaterasu.sh ana_chikaterasu.conf`.
 
-**`cleanup=true` (the default in the example) deletes the `results` folder.** The
-pauses in this script do not protect it when there is no keyboard input. Set
-`cleanup=false` to keep earlier results.
+**`cleanup=true` deletes the `results` folder**, and the pauses in this script do not
+protect it when there is no keyboard input. The default is `false`. Move or rename an
+earlier `results/md_N` before analyzing run N again: otherwise the new output ends up
+in a subfolder of it and the files at the top are still the old ones.
 
 ## More
 
