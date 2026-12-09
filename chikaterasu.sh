@@ -311,7 +311,7 @@ cd ../..
 
 if [ "$debug_level" = 1 ] ; then
     echo "[Chikaterasu] Debug level 1 set. Exiting after initial topology generation [pdb2gmx]"
-    exit 1
+    exit 0
 fi
 
 
@@ -357,7 +357,7 @@ cd ../..
 
 if [ "$debug_level" = 2 ] ; then
     echo "[Chikaterasu] Debug level 2 set. Exiting after solvation."
-    exit 1
+    exit 0
 fi
 
 : '
@@ -402,7 +402,7 @@ cd ../..
 
 if [ "$debug_level" = 3 ] ; then
     echo "[Chikaterasu] Debug level 3 set. Exiting after adding counterions."
-    exit 1
+    exit 0
 fi
 
 : '
@@ -492,7 +492,7 @@ cd ../..
 
 if [ "$debug_level" = 4 ] ; then
     echo "[Chikaterasu] Debug level 4 set. Exiting after energy minimization."
-    exit 1
+    exit 0
 fi
 
 : '
@@ -518,7 +518,7 @@ do
 
         if [ "$debug_level" = 5 ] ; then
             echo "[Chikaterasu] Debug level 5 set. Exiting after NVT equilibration."
-            exit 1
+            exit 0
         fi
 
         printf "Temperature" | gmx energy -f nvt.edr -o ./temperature.xvg
@@ -533,7 +533,7 @@ do
 
         if [ "$debug_level" = 6 ] ; then
             echo "[Chikaterasu] Debug level 6 set. Exiting after NPT equilibration."
-            exit 1
+            exit 0
         fi
 
         cd ../..
