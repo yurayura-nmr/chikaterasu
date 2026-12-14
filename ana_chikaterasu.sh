@@ -725,6 +725,12 @@ EOF
   *************************************************************
   '
   cd ../..
+  # Keep an earlier analysis of this run; otherwise mv would nest the new one inside it
+  if [ -e results/$proc_folder$i ] ; then
+      backup=results/$proc_folder${i}_$(date '+%Y%m%d_%H%M%S')
+      mv results/$proc_folder$i $backup || { echo "[Chikaterasu] ERROR: could not rename results/$proc_folder$i (open in another program?). New output is in results/$proc_folder." >&2; exit 1; }
+      echo "[Chikaterasu] Earlier results of run $i renamed to $backup."
+  fi
   mv results/$proc_folder results/$proc_folder$i
 
   echo "[Chikaterasu] Run $i of $nruns finished!"
